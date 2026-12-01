@@ -1,0 +1,25 @@
+# Example HTTPS reverse proxy for Kingwork MCP (Streamable HTTP).
+# Replace mcp.example.com before use. Caddy will obtain certificates automatically.
+#
+# Client URL after proxy: https://mcp.example.com/mcp
+
+mcp.example.com {
+	encode gzip
+
+	handle /health {
+		reverse_proxy 127.0.0.1:3100
+	}
+
+	handle /mcp* {
+		reverse_proxy 127.0.0.1:3100 {
+			# Preserve Authorization for Bearer token checks
+			header_up Authorization {http.request.header.Authorization}
+			# Streamable HTTP / SSE friendly
+			flush_interval -1
+			transport http {
+				read_timeout 3600s
+				write_timeout 3600s
+			}
+		}
+	}
+}

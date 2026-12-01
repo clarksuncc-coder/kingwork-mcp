@@ -1,0 +1,23 @@
+services:
+  kingwork-mcp:
+    build: .
+    container_name: kingwork-mcp
+    ports:
+      - "3100:3100"
+    environment:
+      MCP_AUTH_TOKEN: ${MCP_AUTH_TOKEN:-changeme}
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "3100"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3100/health', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
